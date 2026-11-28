@@ -1,0 +1,11 @@
+{
+  "name": "z2b-aplicacion-gateway",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
+  "scripts": { "start": "node src/cliente.js" },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.6",
+    "@hyperledger/fabric-gateway": "^1.8.0"
+  }
+}

@@ -74,7 +74,7 @@ fallo comienza después de que apruebe la verificación normal.
 ### Ejecutar las tres pruebas localmente y en CI
 
 GitHub Actions ejecuta las tres pruebas al abrir, actualizar o reabrir un pull
-request y en cada push a `master`. Para repetir el mismo paso localmente, usa
+request y en cada push a `main`. Para repetir el mismo paso localmente, usa
 Node.js 22 y Bash desde la raíz del repositorio.
 
 ```bash

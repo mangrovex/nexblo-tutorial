@@ -1,42 +1,35 @@
 # 5. Red y despliegue
 
-`scripts/red.sh` encapsula el laboratorio, pero deja visibles los comandos que
-interesa aprender.
+Desde `modernizacion`, levanta el laboratorio y ejecuta la historia.
 
 ```bash
-./scripts/red.sh iniciar     # createChannel con CA y CouchDB
-./scripts/red.sh desplegar   # package/install/approve/commit del lifecycle 2.x
-./scripts/red.sh datos-demo  # invoca crearPedido mediante peer CLI
-./scripts/red.sh consultar PED-001
+docker compose up --build --wait --wait-timeout 150
+docker compose exec -T aplicacion node src/probar-historia.js
 ```
 
-La creación del pedido de ejemplo espera confirmación de ambos peers antes de
-permitir la consulta. Ejecútala una vez por red, ya que usa el ID fijo
-`PED-001`. Para repetir el flujo con IDs nuevos, usa `bash scripts/probar.sh`
-después de instalar las dependencias del cliente.
+El proyecto `nexblo-historia` tiene su propia red y volúmenes. Publica solo la
+aplicación web en [localhost:8180](http://localhost:8180/). Puedes cambiar ese
+puerto con `NEXBLO_HISTORIA_PUERTO`. Los peers y el orderer se comunican
+dentro de la red de Compose, y el chaincode corre como servicio independiente
+sin montar el socket de Docker.
 
-El tutorial usa el proyecto Compose `z2b-tutorial`, la red
-`z2b_tutorial_net` y una copia local de los ejemplos en
-`fabric-samples/z2b-test-network`. Los certificados, volúmenes y contenedores
-de chaincode pertenecen a ese laboratorio. Puede convivir con Nexblo en el
-mismo Docker.
+El servicio `preparar` genera certificados y el bloque del canal, y
+`desplegar` une los nodos, instala el paquete, aprueba y confirma la definición
+del chaincode `historia` en el canal `historia`. Ambos deben aparecer como
+`Exited (0)` en `docker compose ps -a`. Los demás servicios permanecen activos.
+El arranque espera a que el Gateway pueda obtener el endorsement de ambos peers.
 
-El Gateway se publica en `localhost:27051`, el segundo peer en
-`localhost:29051` y el orderer en `localhost:27050`. Los puertos se publican
-solo en la interfaz local.
-
-Ejecuta `./scripts/red.sh detener` para parar los servicios y chaincodes
-del tutorial conservando los datos. Puedes reanudarlo con
-`./scripts/red.sh iniciar` y volver a consultar tus pedidos. Usa estos
-comandos para gestionar el laboratorio. El `network.sh down` de los
-ejemplos oficiales incluye limpieza global de contenedores de chaincode.
-
-El canal se llama `z2bchannel` y el chaincode `z2b`. Puedes cambiarlos con
-`CANAL` y `CHAINCODE`. El chaincode usa política de endorsement de mayoría de
-forma predeterminada en `test-network`; para un consorcio real debes declarar una
-política que refleje qué organizaciones deben aprobar cada operación.
+`docker compose down` detiene el proyecto y conserva los volúmenes. Puedes
+reanudarlo con `docker compose up --wait --wait-timeout 150` y volver a consultar
+tus órdenes.
 
 ## Comprobar Nexblo en un solo comando
+
+Esta comprobación opcional consulta otra red de Nexblo, fuera del laboratorio.
+Usa Bash, jq y los binarios de Fabric en el host para alcanzar el peer externo.
+Si ya los tienes en una carpeta Fabric Samples, pasa su ruta mediante
+`FABRIC_SAMPLES_PATH`. El laboratorio de la historia funciona con Docker
+sin esa instalación.
 
 Con Nexblo activo y el tutorial detenido, ejecuta el siguiente comando desde
 `modernizacion`.
@@ -45,6 +38,7 @@ Con Nexblo activo y el tutorial detenido, ejecuta el siguiente comando desde
 NEXBLO_MSP_DIR=/ruta/externa/identidad-lectora/msp \
 NEXBLO_TLS_CA=/ruta/externa/ca-tls-del-peer.pem \
 NEXBLO_EVENTO_ID=uuid-de-un-evento-existente \
+FABRIC_SAMPLES_PATH=/ruta/externa/fabric-samples \
 bash scripts/comprobar-nexblo.sh
 ```
 

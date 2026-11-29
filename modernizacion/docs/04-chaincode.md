@@ -1,28 +1,18 @@
 # 4. Construir el contrato inteligente
 
-El adaptador Fabric está en `chaincode/lib/pedido-contract.js`. Las reglas de
-dominio puras están en `chaincode/lib/pedido.js`, de modo que puedan probarse sin
-una red ni Docker.
+`chaincode/lib/historia-contract.js` contiene las reglas de la historia.
+El contrato valida el rol mediante el MSP y el certificado que firmó la
+propuesta, y rechaza transiciones que no respetan la secuencia del negocio.
+Por ejemplo, exige el débito antes del envío directo y bloquea la liquidación
+mientras haya una disputa abierta.
 
-Funciones públicas principales:
+El precio y el ajuste se guardan en centavos. Cada artículo conserva las
+cantidades solicitada, embarcada y entregada, y el contrato impide embarcar
+más que lo solicitado o entregar más que lo embarcado. La evidencia usa
+referencias ficticias, y el historial registra el identificador de cada
+transacción. Las fechas provienen de la propuesta para producir el mismo
+resultado en ambos peers.
 
-- `crearPedido(id, compradorId, vendedorId, financieraId, articulosJson, monto)`
-- `comprar`, `solicitarProveedor`, `solicitarEnvio`, `iniciarEntrega`, `entregar`
-- `solicitarPago`, `autorizarPago`, `pagar`
-- `cancelar`, `abrirDisputa`, `resolverDisputa`
-- `leerPedido`, `listarPedidos`, `historialPedido`
-
-Pasa el detalle a `iniciarEntrega(id, detalle)` y el motivo a
-`cancelar(id, motivo)` explícitamente. Fabric valida el número de argumentos
-antes de invocar la función del contrato.
-El historial devuelve primero la transacción más reciente.
-
-Los nombres están en español para el aprendizaje. En una API pública conviene
-acordar nombres estables y versionados, independientemente del idioma de la UI.
-
-Ejecuta las pruebas:
-
-```bash
-cd chaincode
-npm test
-```
+Docker ejecuta el chaincode como servicio. El paquete de Fabric contiene el
+endpoint interno del servicio, y ambos peers instalan y aprueban su definición.
+El canal usa la política de endorsement mayoritaria de dos organizaciones.

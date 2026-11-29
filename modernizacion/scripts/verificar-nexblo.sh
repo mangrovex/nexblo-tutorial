@@ -28,16 +28,19 @@ consultar() (
 )
 
 comprobar_detenido() {
-  local servicios chaincodes
-  servicios="$(docker ps -q --filter label=com.docker.compose.project=z2b-tutorial)" || return 1
-  chaincodes="$(docker ps -q --filter network=z2b_tutorial_net)" || return 1
-  [[ -z "$servicios" && -z "$chaincodes" ]]
+  local servicios
+  servicios="$(docker ps -q --filter label=com.docker.compose.project=nexblo-historia)" || return 1
+  [[ -z "$servicios" ]]
+}
+
+laboratorio() {
+  docker compose -f "$RAIZ/compose.yaml" -p nexblo-historia "$@"
 }
 
 limpiar() {
   local resultado=$?
   trap - EXIT
-  if ! "$RAIZ/scripts/red.sh" detener || ! comprobar_detenido; then
+  if ! laboratorio down || ! comprobar_detenido; then
     echo "No se pudo confirmar la detención del tutorial." >&2
     exit 1
   fi
@@ -57,10 +60,10 @@ verificar_ciclo() {
   trap 'exit 130' INT
   trap 'exit 143' TERM
 
-  "$RAIZ/scripts/red.sh" iniciar >&2
+  laboratorio up --build --wait --wait-timeout 150 >&2
   echo "Consultando Nexblo con el tutorial activo…" >&2
   durante="$(consultar)"
-  "$RAIZ/scripts/red.sh" detener >&2
+  laboratorio down >&2
   comprobar_detenido
   trap - EXIT INT TERM
 

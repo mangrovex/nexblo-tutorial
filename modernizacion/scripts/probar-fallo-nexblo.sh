@@ -5,7 +5,7 @@ CODIGO_INYECTADO=47
 
 if [[ "${0##*/}" == peer-inyectado ]]; then
   if [[ -f "$NEXBLO_PRUEBA_DIR/primera-consulta" ]]; then
-    activos="$(docker ps -q --filter label=com.docker.compose.project=z2b-tutorial)"
+    activos="$(docker ps -q --filter label=com.docker.compose.project=nexblo-historia --filter label=com.docker.compose.service=aplicacion)"
     if [[ -z "$activos" ]]; then
       echo "El tutorial debe estar activo cuando se inyecta el fallo." >&2
       exit 1

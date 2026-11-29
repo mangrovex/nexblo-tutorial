@@ -1,15 +1,17 @@
 # 7. Identidades, permisos y datos privados
 
-Composer aplicaba permisos mediante `permissions.acl`. Fabric los divide en:
+`cryptogen` genera identidades X.509 de demostración al levantar Docker. Las
+claves quedan en un volumen local. Los roles de compradora, financiera y
+expedidor usan certificados de Org1. Los de vendedor y proveedor usan Org2.
+Org1 también tiene una identidad de administrador para consultar el historial.
 
-- MSP y certificados: quién pertenece a una organización.
-- Políticas de canal y endorsement: quién debe aprobar cambios.
-- Atributos de Fabric CA: qué rol de negocio tiene una identidad.
-- Validaciones dentro del chaincode: qué función puede ejecutar ese rol.
-- Colecciones privadas: qué organizaciones pueden ver un dato sensible.
+El contrato comprueba el MSP y el nombre del titular del certificado autenticado
+antes de permitir cada escritura. La política de endorsement requiere la
+aprobación de ambos peers para que una transacción sea válida. Todos los roles
+del laboratorio pueden leer el estado compartido del canal.
 
-Este laboratorio acepta identidades de Org1 y Org2 para concentrarse en el flujo.
-Antes de producción, añade comprobaciones con `ctx.clientIdentity.getMSPID()` y
-`getAttributeValue()`. Montos, condiciones financieras y evidencia de disputas son
-buenos candidatos para colecciones privadas; no guardes secretos en el estado
-público, porque todos los miembros del canal pueden leerlo.
+El selector de identidad es para practicar en un solo navegador. La aplicación
+local custodia las claves y cualquiera con acceso a ella puede elegir una
+identidad de demostración. En producción cada actor necesita autenticación y
+custodia separada de su identidad. Usa datos ficticios en el canal del
+laboratorio. Los documentos se representan por referencias de evidencia.

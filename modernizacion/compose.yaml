@@ -1,0 +1,146 @@
+name: nexblo-historia
+
+x-herramientas: &herramientas
+  image: nexblo-historia-herramientas:2.5.16
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: herramientas
+
+x-peer: &peer
+  image: ghcr.io/hyperledger/fabric-peer:2.5.16
+  command: peer node start
+  depends_on:
+    preparar: {condition: service_completed_successfully}
+
+x-peer-entorno: &peer-entorno
+  CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+  CORE_PEER_MSPCONFIGPATH: /identidad/msp
+  CORE_PEER_TLS_ENABLED: 'true'
+  CORE_PEER_TLS_CERT_FILE: /identidad/tls/server.crt
+  CORE_PEER_TLS_KEY_FILE: /identidad/tls/server.key
+  CORE_PEER_TLS_ROOTCERT_FILE: /identidad/tls/ca.crt
+  CORE_PEER_GOSSIP_USELEADERELECTION: 'false'
+  CORE_PEER_GOSSIP_ORGLEADER: 'true'
+  CORE_LEDGER_HISTORY_ENABLEHISTORYDATABASE: 'true'
+  CORE_CHAINCODE_EXTERNALBUILDERS: '[{"name":"ccaas","path":"/opt/hyperledger/ccaas_builder"}]'
+
+services:
+  preparar:
+    <<: *herramientas
+    command: bash /laboratorio/preparar.sh
+    volumes: [material:/red]
+
+  orderer:
+    hostname: orderer.example.com
+    image: ghcr.io/hyperledger/fabric-orderer:2.5.16
+    depends_on:
+      preparar: {condition: service_completed_successfully}
+    environment:
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: none
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /identidad/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /identidad/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /identidad/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/identidad/tls/ca.crt]'
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+      ORDERER_ADMIN_TLS_ENABLED: 'true'
+      ORDERER_ADMIN_TLS_PRIVATEKEY: /identidad/tls/server.key
+      ORDERER_ADMIN_TLS_CERTIFICATE: /identidad/tls/server.crt
+      ORDERER_ADMIN_TLS_CLIENTAUTHREQUIRED: 'true'
+      ORDERER_ADMIN_TLS_CLIENTROOTCAS: '[/identidad/tls/ca.crt]'
+    networks:
+      default:
+        aliases: [orderer.example.com]
+    volumes:
+      - type: volume
+        source: material
+        target: /identidad
+        read_only: true
+        volume: {subpath: crypto/ordererOrganizations/example.com/orderers/orderer.example.com}
+      - orderer:/var/hyperledger/production/orderer
+
+  peer1:
+    <<: *peer
+    hostname: peer0.org1.example.com
+    environment:
+      <<: *peer-entorno
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_PEER_ID: peer0.org1.example.com
+      CORE_PEER_ADDRESS: peer0.org1.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org1.example.com:7051
+    networks:
+      default:
+        aliases: [peer0.org1.example.com]
+    volumes:
+      - type: volume
+        source: material
+        target: /identidad
+        read_only: true
+        volume: {subpath: crypto/peerOrganizations/org1.example.com/peers/peer0.org1.example.com}
+      - peer1:/var/hyperledger/production
+
+  peer2:
+    <<: *peer
+    hostname: peer0.org2.example.com
+    environment:
+      <<: *peer-entorno
+      CORE_PEER_LOCALMSPID: Org2MSP
+      CORE_PEER_ID: peer0.org2.example.com
+      CORE_PEER_ADDRESS: peer0.org2.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org2.example.com:7051
+    networks:
+      default:
+        aliases: [peer0.org2.example.com]
+    volumes:
+      - type: volume
+        source: material
+        target: /identidad
+        read_only: true
+        volume: {subpath: crypto/peerOrganizations/org2.example.com/peers/peer0.org2.example.com}
+      - peer2:/var/hyperledger/production
+
+  chaincode:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: chaincode
+    depends_on:
+      preparar: {condition: service_completed_successfully}
+    volumes: [material:/red:ro]
+
+  desplegar:
+    <<: *herramientas
+    command: bash /laboratorio/desplegar.sh
+    depends_on: [orderer, peer1, peer2, chaincode]
+    volumes: [material:/red:ro]
+
+  aplicacion:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: aplicacion
+    depends_on:
+      desplegar: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/salud').then(r => { if (!r.ok) process.exitCode = 1; }).catch(() => { process.exitCode = 1; });"]
+      interval: 3s
+      timeout: 8s
+      retries: 20
+    ports:
+      - "127.0.0.1:${NEXBLO_HISTORIA_PUERTO:-8180}:8080"
+    volumes:
+      - type: volume
+        source: material
+        target: /red/crypto/peerOrganizations
+        read_only: true
+        volume: {subpath: crypto/peerOrganizations}
+
+volumes:
+  material:
+  orderer:
+  peer1:
+  peer2:

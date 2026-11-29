@@ -1,30 +1,18 @@
-# 3. Preparar el entorno
+# 3. Preparar el entorno Docker
 
-Comprueba las herramientas:
+Comprueba Docker Engine y Docker Compose. El laboratorio usa imágenes Linux
+para amd64 o arm64 y montajes de subdirectorios de volúmenes. Usa Engine 26
+o posterior y Compose 2.35 o posterior.
 
 ```bash
 docker version
 docker compose version
-node --version
-npm --version
-git --version
-jq --version
+cd modernizacion
+docker compose config --quiet
 ```
 
-Desde `modernizacion`, descarga de forma reproducible Fabric Samples y los
-binarios de Fabric 2.5:
-
-```bash
-./scripts/instalar-fabric.sh
-```
-
-El script crea `modernizacion/fabric-samples`, que está ignorado por Git.
-Fija la revisión de los ejemplos compatible con Fabric 2.5.16 porque el
-repositorio de ejemplos carece de una etiqueta para esa versión. El instalador
-descarga los binarios y las imágenes versionadas que utiliza el laboratorio.
-Si ya tienes otra revisión de los ejemplos, revisa sus cambios locales
-antes de seleccionar el commit que indica el instalador.
-
-Esta edición fija Fabric 2.5.16 y Fabric CA 1.5.17. Para ensayar otra versión
-usa una copia aparte del laboratorio y actualiza el instalador y las imágenes
-de la configuración Docker en conjunto.
+El primer inicio descarga las imágenes de Fabric 2.5.16 y construye tres
+imágenes. Una reúne las herramientas de Fabric, otra ejecuta el chaincode y
+la tercera sirve la aplicación. Node.js, npm y los binarios de Fabric quedan
+dentro de Docker. Los certificados de demostración se generan en un volumen al
+iniciar. El host solo publica el puerto web en la interfaz local.

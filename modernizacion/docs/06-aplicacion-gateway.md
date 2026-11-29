@@ -1,18 +1,15 @@
-# 6. Aplicación con Fabric Gateway
+# 6. Usar la aplicación con Fabric Gateway
 
-El cliente de `aplicacion/src/cliente.js` conecta directamente al Gateway del
-peer de Org1 en `localhost:27051`. Lee el certificado y la clave privada
-creados en `fabric-samples/z2b-test-network` y
-expone comandos sencillos.
+Abre [localhost:8180](http://localhost:8180/) con el laboratorio en ejecución.
+El selector carga la vista de comprador, vendedor, proveedor, expedidor,
+financiera o administrador. Sigue los pasos del [caso de negocio](02-caso-de-negocio.md).
 
-```bash
-cd aplicacion
-npm ci
-node src/cliente.js listarPedidos
-node src/cliente.js leerPedido PED-001
-node src/cliente.js crearPedido PED-002 comprador1 vendedor1 financiera1 '["café"]' 2500
-```
+`aplicacion/src/historia-web.js` sirve la interfaz y traduce sus acciones en
+propuestas de Gateway. Las lecturas evalúan el contrato. Las escrituras esperan
+la confirmación de la transacción. Cada rol firma con un certificado distinto.
 
-En producción no busques claves con comodines en el sistema de archivos. Usa una
-bóveda de secretos o HSM, valida entradas en la capa HTTP y no expongas errores
-internos del peer al usuario final.
+El vendedor ve el embarque y la financiación de la venta. El proveedor ve las
+órdenes abiertas. El expedidor tiene acciones para iniciar el embarque y
+confirmar la entrega. El comprador puede abrir una disputa desde el detalle de
+la misma orden con la evidencia que ya se registró. La financiera ve el estado
+del pago y puede resolver la disputa. El administrador puede revisar el historial.

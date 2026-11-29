@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexblo · Pedidos y disputas</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="marca">NEXBLO TUTORIAL</p><h1>Pedidos y disputas</h1></div>
+      <label for="rol">Identidad de demostración
+        <select id="rol">
+          <option value="comprador">Comprador</option><option value="vendedor">Vendedor</option>
+          <option value="financiera">Financiera</option><option value="proveedor">Proveedor</option>
+          <option value="expedidor">Expedidor</option><option value="administrador">Administrador</option>
+        </select>
+      </label>
+    </header>
+    <p id="mensaje" role="status" aria-live="polite"></p>
+    <div class="paneles">
+      <section aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Órdenes</h2>
+        <div id="ordenes"></div>
+      </section>
+      <section aria-labelledby="titulo-acciones">
+        <h2 id="titulo-acciones">Detalle y acciones</h2>
+        <div id="detalle"></div>
+        <div id="acciones"></div>
+        <pre id="historial" hidden></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
